@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plan Your Trip | City Explorer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --red: #e63030; --red-dark: #b91c1c; --red-glow: rgba(230,48,48,0.3); }
+
+    body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: #fff; overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(10,10,10,0.85); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      animation: slideDown .6s ease both;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -.5px; }
+    .logo span { color: var(--red); }
+    .nav-links { list-style: none; display: flex; gap: 1.8rem; }
+    .nav-links a { text-decoration: none; color: rgba(255,255,255,.65); font-size: .85rem; font-weight: 400; transition: color .25s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--red); }
+
+    /* PAGE HEADER */
+    .page-header {
+      text-align: center;
+      padding: 5rem 2rem 2rem;
+      opacity: 0; transform: translateY(25px);
+      animation: fadeUp .9s .2s ease forwards;
+    }
+    .page-header h1 { font-size: clamp(2rem,5vw,3.2rem); font-weight: 800; }
+    .page-header h1 span { color: var(--red); }
+    .page-header p { margin-top: .7rem; font-size: 1rem; color: rgba(255,255,255,.5); max-width: 480px; margin-left: auto; margin-right: auto; }
+
+    /* FORMS WRAPPER */
+    .forms-wrapper {
+      max-width: 620px; margin: 0 auto; padding: 2rem 1.5rem 5rem;
+      display: flex; flex-direction: column; gap: 1.8rem;
+    }
+
+    /* FORM CARD */
+    .form-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(18px);
+      border-radius: 22px;
+      padding: 2.4rem 2.2rem;
+      opacity: 0; transform: translateY(30px);
+      transition: opacity .7s, transform .7s;
+      text-align: center;
+    }
+    .form-card.visible { opacity: 1; transform: none; }
+    .form-card:nth-child(2) { transition-delay: .15s; }
+
+    .form-card h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 1.6rem; }
+    .form-card h2 span { color: var(--red); }
+
+    /* INPUTS — white like login */
+    .form-group { margin-bottom: 1.2rem; text-align: left; }
+    .form-group label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: .5rem; color: rgba(255,255,255,.65); }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%; padding: .85rem 1rem;
+      background: #fff;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      color: #111; font-family: inherit; font-size: .9rem;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    input::placeholder, textarea::placeholder { color: #aaa; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--red);
+      box-shadow: 0 0 0 4px rgba(230,48,48,.18);
+    }
+    select { color: #111; }
+    select option { background: #fff; color: #111; }
+
+    /* RADIO */
+    .radio-group { display: flex; flex-direction: column; gap: .6rem; margin-top: .4rem; }
+    .radio-item {
+      display: flex; align-items: center; gap: .7rem;
+      font-size: .9rem; color: rgba(255,255,255,.7); cursor: pointer;
+    }
+    .radio-item input[type="radio"] {
+      width: 16px; height: 16px; padding: 0;
+      accent-color: var(--red); cursor: pointer; flex-shrink: 0;
+    }
+
+    /* STARS */
+    .star-rating {
+      display: flex; flex-direction: row-reverse; justify-content: center;
+      gap: .5rem; margin-bottom: 1.4rem;
+    }
+    .star-rating input { display: none; }
+    .star-rating label { font-size: 2.4rem; color: rgba(255,255,255,.2); cursor: pointer; transition: color .2s; }
+    .star-rating input:checked ~ label,
+    .star-rating label:hover,
+    .star-rating label:hover ~ label { color: #f1c40f; }
+
+    /* BUTTONS */
+    .btn {
+      width: 100%; padding: .92rem; border: none; border-radius: 50px;
+      font-family: inherit; font-size: .95rem; font-weight: 700;
+      cursor: pointer; transition: background .25s, transform .2s, box-shadow .25s;
+      margin-top: .5rem;
+    }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-primary:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 8px 22px var(--red-glow); }
+    .btn-secondary { background: rgba(255,255,255,.07); color: #fff; border: 1px solid rgba(255,255,255,.15); }
+    .btn-secondary:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); }
+
+    /* THANKS */
+    .thanks-message { display: none; text-align: center; padding: 2rem 0; }
+    .tick-icon { font-size: 3.5rem; margin-bottom: .8rem; }
+    .thanks-message h2 { font-size: 1.5rem; font-weight: 700; color: #2ecc71; margin-bottom: .5rem; }
+    .thanks-message p { color: rgba(255,255,255,.55); font-size: .95rem; }
+
+    .divider { height: 1px; background: rgba(255,255,255,.08); margin: .5rem 0 1.2rem; }
+
+    @keyframes slideDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:none; } }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(25px); } to { opacity:1; transform:none; } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">City<span>Explorer</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="places.html">Places</a></li>
+      <li><a href="food.html">Food</a></li>
+      <li><a href="shopping.html">Shopping</a></li>
+      <li><a href="accommodation.html">Accommodation</a></li>
+      <li><a href="activities.html">Activities</a></li>
+      <li><a href="contact.html" class="active">Plan Trip</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>Plan Your <span>Journey</span></h1>
+    <p>Tell us what you're looking for and we'll help you find the perfect Chennai experience.</p>
+  </div>
+
+  <div class="forms-wrapper">
+
+    <!-- BOOKING FORM -->
+    <div class="form-card obs" id="booking-card">
+      <div id="booking-form-wrapper">
+        <h2>Book Your <span>Travel Guide</span></h2>
+        <form id="tripForm">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" required placeholder="Enter your name">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" required placeholder="email@example.com">
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" pattern="[0-9]{10}" required placeholder="10-digit mobile number">
+          </div>
+          <div class="form-group">
+            <label>Preferred Accommodation</label>
+            <div class="radio-group">
+              <label class="radio-item"><input type="radio" name="hotel" value="zostel"> Zostel Chennai</label>
+              <label class="radio-item"><input type="radio" name="hotel" value="residency"> The Residency</label>
+              <label class="radio-item"><input type="radio" name="hotel" value="itc"> ITC Grand Chola</label>
+              <label class="radio-item"><input type="radio" name="hotel" value="none" checked> Not Decided Yet</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>I'm Interested In</label>
+            <select>
+              <option>Beaches & Coastline</option>
+              <option>Street Food Tour</option>
+              <option>History & Architecture</option>
+              <option>Traditional Shopping</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit Interest</button>
+        </form>
+      </div>
+      <div id="booking-thanks" class="thanks-message">
+        <div class="tick-icon">✅</div>
+        <h2>Thanks for Booking!</h2>
+        <p>Our travel experts will contact you shortly to finalize your Chennai journey.</p>
+      </div>
+    </div>
+
+    <!-- FEEDBACK FORM -->
+    <div class="form-card obs" id="feedback-card">
+      <div id="feedback-form-wrapper">
+        <h2>Rate Your <span>Experience</span></h2>
+        <form id="feedbackForm">
+          <div class="star-rating">
+            <input type="radio" name="star" id="star5"><label for="star5">★</label>
+            <input type="radio" name="star" id="star4"><label for="star4">★</label>
+            <input type="radio" name="star" id="star3"><label for="star3">★</label>
+            <input type="radio" name="star" id="star2"><label for="star2">★</label>
+            <input type="radio" name="star" id="star1"><label for="star1">★</label>
+          </div>
+          <div class="divider"></div>
+          <div class="form-group">
+            <label>Your Feedback</label>
+            <textarea rows="4" placeholder="Tell us how we can improve..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-secondary">Submit Feedback</button>
+        </form>
+      </div>
+      <div id="feedback-thanks" class="thanks-message">
+        <div class="tick-icon"></div>
+        <h2>Thank You!</h2>
+        <p>Your feedback helps us make City Explorer better for everyone.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.obs').forEach(el => io.observe(el));
+
+    document.getElementById('tripForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      document.getElementById('booking-form-wrapper').style.display = 'none';
+      document.getElementById('booking-thanks').style.display = 'block';
+    });
+
+    document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      document.getElementById('feedback-form-wrapper').style.display = 'none';
+      document.getElementById('feedback-thanks').style.display = 'block';
+    });
+  </script>
+</body>
+</html>

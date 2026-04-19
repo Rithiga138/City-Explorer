@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Explorer | Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --red: #e63030;
+      --red-dark: #b91c1c;
+      --red-glow: rgba(230, 48, 48, 0.35);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    nav {
+      position: fixed;
+      top: 0; width: 100%;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(10,10,10,0.72);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      animation: slideDown .6s ease both;
+    }
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+    .logo span { color: var(--red); }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 1.8rem;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: rgba(255,255,255,.65);
+      font-size: .85rem;
+      font-weight: 400;
+      transition: color .25s;
+    }
+    .nav-links a:hover { color: var(--red); }
+
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=1400') center/cover no-repeat;
+      transform: scale(1.1);
+      animation: kenBurns 18s ease-in-out infinite alternate;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,.5), rgba(0,0,0,.8));
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      display: flex;             
+      flex-direction: column;     
+      align-items: center;        
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: fadeUp .9s .2s ease forwards;
+    }
+    .hero h1 span { color: var(--red); }
+
+    .hero p {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+      color: rgba(255,255,255,.8);
+      max-width: 520px;
+      text-align: center;
+      line-height: 1.7;
+      margin-left: auto;     
+      margin-right: auto;    
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp .9s .45s ease forwards;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: .85rem 2.4rem;
+      background: var(--red);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: .95rem;
+      transition: background .25s, transform .2s;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp .9s .7s ease forwards, pulse 2.5s 1.5s ease-in-out infinite;
+    }
+    .btn:hover {
+      background: var(--red-dark);
+      transform: translateY(-2px) !important;
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2rem; left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      opacity: 0;
+      animation: fadeIn 1s 1.5s ease forwards;
+    }
+    .scroll-indicator span {
+      display: block;
+      width: 1px; height: 44px;
+      background: linear-gradient(to bottom, transparent, var(--red));
+      margin: 0 auto;
+      animation: scrollLine 1.5s ease-in-out infinite;
+    }
+
+    .section-title {
+      text-align: center;
+      padding: 4.5rem 2rem 1rem;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity .7s, transform .7s;
+    }
+    .section-title.visible { opacity: 1; transform: none; }
+    .section-title h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .section-title h2 span { color: var(--red); }
+    .section-title p {
+      color: rgba(255,255,255,.5);
+      margin-top: .5rem;
+      text-align: center;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem 2.5rem 6rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      border-radius: 16px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      background: #111;
+      border: 1px solid rgba(255,255,255,.07);
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity .6s, transform .6s, box-shadow .3s;
+      text-align: center;
+    }
+    .card.visible { opacity: 1; transform: none; }
+    .card:nth-child(2) { transition-delay: .15s; }
+    .card:nth-child(3) { transition-delay: .3s; }
+    .card:hover {
+      box-shadow: 0 20px 50px var(--red-glow);
+      transform: translateY(-7px) !important;
+    }
+
+    .category-img { overflow: hidden; height: 200px; }
+    .category-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .5s ease;
+    }
+    .card:hover .category-img img { transform: scale(1.08); }
+
+    .card-content { padding: 1.4rem; text-align: center; }
+    .card-content h3 { font-size: 1.15rem; font-weight: 600; }
+    .card-content p {
+      margin: .5rem 0 1rem;
+      font-size: .88rem;
+      color: rgba(255,255,255,.6);
+      line-height: 1.6;
+    }
+    .explore-btn {
+      display: inline-block;
+      padding: .45rem 1.2rem;
+      border: 1px solid var(--red);
+      color: var(--red);
+      border-radius: 50px;
+      font-size: .8rem;
+      font-weight: 600;
+      transition: background .25s, color .25s;
+    }
+    .card:hover .explore-btn {
+      background: var(--red);
+      color: #fff;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes fadeIn { to { opacity: .8; } }
+    @keyframes kenBurns {
+      from { transform: scale(1.1) translateX(0); }
+      to   { transform: scale(1.2) translateX(-2%); }
+    }
+    @keyframes scrollLine {
+      0%, 100% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+      50%       { opacity: 1; transform: scaleY(1); transform-origin: top; }
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(230, 48, 48, 0.45); }
+      50%       { box-shadow: 0 0 0 12px rgba(230, 48, 48, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">City<span>Explorer</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="places.html">Places</a></li>
+      <li><a href="food.html">Food</a></li>
+      <li><a href="shopping.html">Shopping</a></li>
+      <li><a href="accommodation.html">Accommodation</a></li>
+      <li><a href="activities.html">Activities</a></li>
+      <li><a href="contact.html">Plan Trip</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Discover <span>Chennai</span></h1>
+      <p>Experience the perfect blend of deep-rooted culture, legendary flavors, and modern city life.</p>
+      <a href="#explore" class="btn">Start Exploring</a>
+    </div>
+    <div class="scroll-indicator"><span></span></div>
+  </header>
+
+  <section id="explore">
+    <div class="section-title" id="sec-title">
+      <h2>Explore <span>the City</span></h2>
+      <p>Find the best of what Chennai has to offer</p>
+    </div>
+    <div class="cards-grid">
+      <a href="places.html" class="card" id="c1">
+        <div class="category-img">
+          <img src="https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=600" alt="Temples">
+        </div>
+        <div class="card-content">
+          <h3>Iconic Places</h3>
+          <p>From the world's second-longest beach to ancient Dravidian temples.</p>
+          <div class="explore-btn">See Landmarks</div>
+        </div>
+      </a>
+      <a href="food.html" class="card" id="c2">
+        <div class="category-img">
+          <img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&q=80&w=600" alt="Dosa">
+        </div>
+        <div class="card-content">
+          <h3>The Food Guide</h3>
+          <p>Taste the soul of Chennai through crispy dosas and aromatic filter coffee.</p>
+          <div class="explore-btn">Taste History</div>
+        </div>
+      </a>
+      <a href="shopping.html" class="card" id="c3">
+        <div class="category-img">
+          <img src="https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?auto=format&fit=crop&q=80&w=600" alt="Shopping">
+        </div>
+        <div class="card-content">
+          <h3>Shopping Hubs</h3>
+          <p>Explore bustling street markets of T. Nagar or the luxury of modern malls.</p>
+          <div class="explore-btn">Shop Local</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <script>
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+
+    ['sec-title', 'c1', 'c2', 'c3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  </script>
+</body>
+</html>

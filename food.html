@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Guide | City Explorer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --red: #e63030; --red-dark: #b91c1c; --red-glow: rgba(230,48,48,0.3); }
+
+    body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: #fff; overflow-x: hidden; }
+
+    nav {
+      position: sticky; top: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(10,10,10,0.85); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      animation: slideDown .6s ease both;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -.5px; }
+    .logo span { color: var(--red); }
+    .nav-links { list-style: none; display: flex; gap: 1.8rem; }
+    .nav-links a { text-decoration: none; color: rgba(255,255,255,.65); font-size: .85rem; font-weight: 400; transition: color .25s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--red); }
+
+    .page-hero {
+      height: 55vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&q=80&w=1400') center/cover no-repeat;
+      animation: kenBurns 18s ease-in-out infinite alternate;
+    }
+    .page-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,.82)); }
+    .page-hero-content { position: relative; z-index: 2; text-align: center; }
+    .page-hero h1 { font-size: clamp(2.2rem,5vw,4rem); font-weight: 800; opacity: 0; transform: translateY(30px); animation: fadeUp .9s .2s ease forwards; }
+    .page-hero h1 span { color: var(--red); }
+    .page-hero p { margin-top: .8rem; font-size: 1.05rem; color: rgba(255,255,255,.75); opacity: 0; transform: translateY(20px); animation: fadeUp .9s .4s ease forwards; }
+
+    .section-label {
+      text-align: center; padding: 3.5rem 2rem .5rem;
+      opacity: 0; transform: translateY(20px); transition: opacity .7s, transform .7s;
+    }
+    .section-label.visible { opacity: 1; transform: none; }
+    .section-label h2 { font-size: 1.6rem; font-weight: 700; display: inline-flex; align-items: center; gap: .5rem; }
+    .section-label h2::after { content: ''; display: block; width: 50px; height: 3px; background: var(--red); border-radius: 2px; margin: .4rem auto 0; }
+
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+      gap: 1.5rem; padding: 1.5rem 2.5rem; max-width: 1200px; margin: 0 auto;
+    }
+
+    .card {
+      border-radius: 16px; overflow: hidden; background: #111;
+      border: 1px solid rgba(255,255,255,.07); text-align: center;
+      opacity: 0; transform: translateY(35px);
+      transition: opacity .6s, transform .6s, box-shadow .3s;
+    }
+    .card.visible { opacity: 1; transform: none; }
+    .card:nth-child(2) { transition-delay: .12s; }
+    .card:nth-child(3) { transition-delay: .24s; }
+    .card:hover { box-shadow: 0 18px 45px var(--red-glow); transform: translateY(-7px) !important; }
+
+    .card-img { height: 200px; overflow: hidden; position: relative; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+    .card:hover .card-img img { transform: scale(1.08); }
+
+    .card-img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,.65));
+      opacity: 0; transition: opacity .3s;
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1rem;
+    }
+    .card:hover .card-img-overlay { opacity: 1; }
+    .card-img-overlay span { color: #fff; font-size: .82rem; font-weight: 600; }
+
+    .card-body { padding: 1.3rem; text-align: center; }
+    .tag { font-size: .7rem; text-transform: uppercase; font-weight: 700; color: var(--red); letter-spacing: 1px; display: block; margin-bottom: .4rem; }
+    .card-body h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: .4rem; }
+    .card-body p { font-size: .85rem; color: rgba(255,255,255,.6); line-height: 1.6; margin-bottom: .8rem; }
+    .rating { color: #f1c40f; font-size: .9rem; }
+
+    .page-end { height: 5rem; }
+
+    @keyframes slideDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:none; } }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
+    @keyframes kenBurns { from { transform:scale(1.1) translateX(0); } to { transform:scale(1.2) translateX(-2%); } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">City<span>Explorer</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="places.html">Places</a></li>
+      <li><a href="food.html" class="active">Food</a></li>
+      <li><a href="shopping.html">Shopping</a></li>
+      <li><a href="accommodation.html">Accommodation</a></li>
+      <li><a href="activities.html">Activities</a></li>
+      <li><a href="contact.html">Plan Trip</a></li>
+    </ul>
+  </nav>
+
+  <header class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content">
+      <h1>The Soul of <span>Chennai</span></h1>
+      <p>A traveler's guide to the city's legendary flavors.</p>
+    </div>
+  </header>
+
+  <!-- CLASSICS -->
+  <div class="section-label obs"><h2>🥞 South Indian Classics</h2></div>
+  <div class="cards-grid">
+    <div class="card obs">
+      <div class="card-img">
+        <img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&q=80&w=600" alt="Dosa">
+        <div class="card-img-overlay"><span>View Best Spots →</span></div>
+      </div>
+      <div class="card-body"><span class="tag">Breakfast</span><h3>Crispy Dosa</h3><p>The iconic thin, fermented rice crepe. A must-try at Saravana Bhavan.</p><div class="rating">★★★★★</div></div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=80&w=600" alt="Idli Sambar"></div>
+      <div class="card-body"><span class="tag">Comfort Food</span><h3>Idli Sambar</h3><p>Soft, fluffy steamed cakes paired with spice-infused lentil stew.</p><div class="rating">★★★★★</div></div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="Medhu Vada.png" alt="Medhu Vada"></div>
+      <div class="card-body"><span class="tag">Crunchy Side</span><h3>Medhu Vada</h3><p>Savory deep-fried donuts with a crispy exterior and soft, fluffy heart.</p><div class="rating">★★★★☆</div></div>
+    </div>
+  </div>
+
+  <!-- MAIN COURSE -->
+  <div class="section-label obs"><h2>🍛 Main Course & Meals</h2></div>
+  <div class="cards-grid">
+    <div class="card obs">
+      <div class="card-img"><img src="Chicken Biryani.png" alt="Biryani"></div>
+      <div class="card-body"><span class="tag">Heavy Meal</span><h3>Chicken Biryani</h3><p>Spicy, aromatic, and cooked with unique Seeraga Samba rice.</p><div class="rating">★★★★★</div></div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="South Indian Thali.png" alt="Thali"></div>
+      <div class="card-body"><span class="tag">Traditional</span><h3>South Indian Thali</h3><p>The full experience: Rice, Sambar, Rasam, and 10+ side dishes.</p><div class="rating">★★★★★</div></div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="Parotta with Salna.png" alt="Parotta Salna"></div>
+      <div class="card-body"><span class="tag">Street Soul</span><h3>Parotta with Salna</h3><p>Layered, flaky flatbread served with a spicy, non-veg or veg gravy.</p><div class="rating">★★★★★</div></div>
+    </div>
+  </div>
+
+  <!-- STREET FOOD -->
+  <div class="section-label obs"><h2>🍟 Street Food & Drinks</h2></div>
+  <div class="cards-grid">
+    <div class="card obs">
+      <div class="card-img"><img src="Filter Coffee.png" alt="Filter Coffee"></div>
+      <div class="card-body"><span class="tag">Signature Drink</span><h3>Filter Coffee ☕</h3><p>Strong, frothy, and served in a traditional brass tumbler.</p><div class="rating">★★★★★</div></div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="Kothu Parotta.png" alt="Kothu Parotta"></div>
+      <div class="card-body"><span class="tag">Street Style</span><h3>Kothu Parotta</h3><p>Shredded parotta tossed with spices and eggs on a roaring griddle.</p><div class="rating">★★★★★</div></div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="Rose Milk.png" alt="Rose Milk"></div>
+      <div class="card-body"><span class="tag">Iced Refreshment</span><h3>Rose Milk</h3><p>A childhood favorite. Sweet, chilled milk infused with rose essence.</p><div class="rating">★★★★☆</div></div>
+    </div>
+  </div>
+
+  <!-- BEACH SNACKS -->
+  <div class="section-label obs"><h2>🍦 Beach Snacks</h2></div>
+  <div class="cards-grid">
+    <div class="card obs">
+      <div class="card-img"><img src="Marina Sundal.png" alt="Sundal"></div>
+      <div class="card-body"><span class="tag">Beach Classic</span><h3>Marina Sundal</h3><p>Spiced chickpeas with raw mango and coconut. The taste of the coast.</p><div class="rating">★★★★★</div></div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="Beach Bhajji.png" alt="Bhajji"></div>
+      <div class="card-body"><span class="tag">Street Snack</span><h3>Beach Bhajji</h3><p>Hot batter-fried peppers and vegetables served with spicy chutney.</p><div class="rating">★★★★☆</div></div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="Masala Corn.png" alt="Masala Corn"></div>
+      <div class="card-body"><span class="tag">Marina Special</span><h3>Masala Corn</h3><p>Charcoal-roasted corn rubbed with lemon and fiery chili powder.</p><div class="rating">★★★★★</div></div>
+    </div>
+  </div>
+
+  <div class="page-end"></div>
+
+  <script>
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.obs').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activities | City Explorer Chennai</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --red: #e63030; --red-dark: #b91c1c; --red-glow: rgba(230,48,48,0.3); }
+
+    body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: #fff; overflow-x: hidden; }
+
+
+    nav {
+      position: sticky; top: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(10,10,10,0.85); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      animation: slideDown .6s ease both;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -.5px; }
+    .logo span { color: var(--red); }
+    .nav-links { list-style: none; display: flex; gap: 1.8rem; }
+    .nav-links a { text-decoration: none; color: rgba(255,255,255,.65); font-size: .85rem; font-weight: 400; transition: color .25s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--red); }
+
+
+    .page-hero {
+      height: 55vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1513567466826-6a978018e6c4?auto=format&fit=crop&q=80&w=1400') center/cover no-repeat;
+      animation: kenBurns 18s ease-in-out infinite alternate;
+    }
+    .page-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,.82)); }
+    .page-hero-content { position: relative; z-index: 2; text-align: center; }
+    .page-hero h1 { font-size: clamp(2.2rem,5vw,4rem); font-weight: 800; opacity: 0; transform: translateY(30px); animation: fadeUp .9s .2s ease forwards; }
+    .page-hero h1 span { color: var(--red); }
+    .page-hero p { margin-top: .8rem; font-size: 1.05rem; color: rgba(255,255,255,.75); opacity: 0; transform: translateY(20px); animation: fadeUp .9s .4s ease forwards; }
+
+
+    .section-label {
+      text-align: center; padding: 3.5rem 2rem .5rem;
+      opacity: 0; transform: translateY(20px); transition: opacity .7s, transform .7s;
+    }
+    .section-label.visible { opacity: 1; transform: none; }
+    .section-label h2 { font-size: 1.6rem; font-weight: 700; display: inline-block; }
+    .section-label h2::after { content: ''; display: block; width: 50px; height: 3px; background: var(--red); border-radius: 2px; margin: .4rem auto 0; }
+
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+      gap: 1.5rem; padding: 1.5rem 2.5rem; max-width: 1200px; margin: 0 auto;
+    }
+
+
+    .card {
+      border-radius: 16px; overflow: hidden; background: #111;
+      border: 1px solid rgba(255,255,255,.07); text-align: center;
+      opacity: 0; transform: translateY(35px);
+      transition: opacity .6s, transform .6s, box-shadow .3s;
+    }
+    .card.visible { opacity: 1; transform: none; }
+    .card:nth-child(2) { transition-delay: .12s; }
+    .card:nth-child(3) { transition-delay: .24s; }
+    .card:hover { box-shadow: 0 18px 45px var(--red-glow); transform: translateY(-7px) !important; }
+
+    .card-img { height: 190px; overflow: hidden; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+    .card:hover .card-img img { transform: scale(1.08); }
+
+    .card-body { padding: 1.3rem; text-align: center; }
+
+
+    .tag {
+      display: inline-block; padding: 3px 12px; border-radius: 50px;
+      font-size: .7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .5px; margin-bottom: .6rem;
+    }
+    .tag-relax     { background: rgba(39,174,96,.15);  color: #58d68d; border: 1px solid rgba(39,174,96,.25); }
+    .tag-adventure { background: rgba(230,126,34,.15); color: #f0a500; border: 1px solid rgba(230,126,34,.25); }
+    .tag-culture   { background: rgba(52,152,219,.15); color: #5dade2; border: 1px solid rgba(52,152,219,.25); }
+    .tag-fun       { background: rgba(241,196,15,.15); color: #f4d03f; border: 1px solid rgba(241,196,15,.25); }
+    .tag-foodie    { background: rgba(230,48,48,.15);  color: #e87070; border: 1px solid rgba(230,48,48,.25); }
+
+    .card-body h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: .4rem; }
+    .card-body p  { font-size: .85rem; color: rgba(255,255,255,.6); line-height: 1.6; margin-bottom: .7rem; }
+    .location { display: block; font-size: .78rem; color: rgba(255,255,255,.4); font-weight: 600; }
+
+    footer {
+      background: #0f0f0f; border-top: 1px solid rgba(255,255,255,.07);
+      padding: 2.5rem 10%; text-align: center; margin-top: 3rem;
+      color: rgba(255,255,255,.4); font-size: .85rem;
+    }
+    footer span { color: var(--red); }
+
+    .page-end { height: 1rem; }
+
+    @keyframes slideDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:none; } }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
+    @keyframes kenBurns { from { transform:scale(1.1) translateX(0); } to { transform:scale(1.2) translateX(-2%); } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">City<span>Explorer</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="places.html">Places</a></li>
+      <li><a href="food.html">Food</a></li>
+      <li><a href="shopping.html">Shopping</a></li>
+      <li><a href="accommodation.html">Accommodation</a></li>
+      <li><a href="activities.html" class="active">Activities</a></li>
+      <li><a href="contact.html">Plan Trip</a></li>
+    </ul>
+  </nav>
+
+  <header class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content">
+      <h1>Activities <span>Hub</span> 🎯</h1>
+      <p>Handpicked experiences to make your Chennai trip memorable.</p>
+    </div>
+  </header>
+
+  <!-- RELAX & CHILL -->
+  <div class="section-label obs"><h2>🏖️ Relax & Chill</h2></div>
+  <div class="cards-grid">
+    <div class="card obs">
+      <div class="card-img"><img src="MarinaBeach.png" alt="Marina Beach"></div>
+      <div class="card-body">
+        <span class="tag tag-relax">Chill</span>
+        <h3>Sunrise Walk at Marina</h3>
+        <p>Experience the world's second-longest urban beach as the sun rises over the Bay of Bengal.</p>
+        <span class="location">📍 Marina Beach</span>
+      </div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="Broken Bridge Sunset.png" alt="Broken Bridge"></div>
+      <div class="card-body">
+        <span class="tag tag-relax">Peaceful</span>
+        <h3>Broken Bridge Sunset</h3>
+        <p>A quiet spot where the Adyar River meets the sea. Perfect for photography and peace.</p>
+        <span class="location">📍 Besant Nagar</span>
+      </div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=600" alt="Library"></div>
+      <div class="card-body">
+        <span class="tag tag-relax">Unique</span>
+        <h3>Library Quiet Time</h3>
+        <p>Spend a quiet afternoon exploring eight floors of knowledge in a world-class facility.</p>
+        <span class="location">📍 Anna Centenary Library</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARTS & CULTURE -->
+  <div class="section-label obs"><h2>🛕 Arts & Culture</h2></div>
+  <div class="cards-grid">
+    <div class="card obs">
+      <div class="card-img"><img src="Bharatanatyam Show.png" alt="Bharatanatyam"></div>
+      <div class="card-body">
+        <span class="tag tag-culture">Dance</span>
+        <h3>Bharatanatyam Show</h3>
+        <p>Witness the grace and storytelling of South India's premier classical dance form.</p>
+        <span class="location">📍 Kalakshetra Foundation</span>
+      </div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="Kapaleeshwarar Temple.png" alt="Temple Walk"></div>
+      <div class="card-body">
+        <span class="tag tag-culture">Heritage</span>
+        <h3>Mylapore Temple Walk</h3>
+        <p>Explore the vibrant streets and the 7th-century architecture of Kapaleeshwarar.</p>
+        <span class="location">📍 Mylapore</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUN & ADVENTURE -->
+  <div class="section-label obs"><h2>🎉 Fun & Adventure</h2></div>
+  <div class="cards-grid">
+    <div class="card obs">
+      <div class="card-img"><img src="Surfing at Kovalam.png" alt="Surfing"></div>
+      <div class="card-body">
+        <span class="tag tag-adventure">Sport</span>
+        <h3>Surfing at Kovalam</h3>
+        <p>Catch your first wave at one of India's most popular surfing villages.</p>
+        <span class="location">📍 Covelong Point</span>
+      </div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="Arcade & Bowling.png" alt="Arcade"></div>
+      <div class="card-body">
+        <span class="tag tag-fun">Gaming</span>
+        <h3>Arcade & Bowling</h3>
+        <p>High-energy indoor fun with VR experiences, bowling lanes, and arcade classics.</p>
+        <span class="location">📍 Phoenix MarketCity</span>
+      </div>
+    </div>
+    <div class="card obs">
+      <div class="card-img"><img src="Cinema Night.png" alt="Cinema"></div>
+      <div class="card-body">
+        <span class="tag tag-fun">Lifestyle</span>
+        <h3>Kollywood Cinema Night</h3>
+        <p>Watch a blockbuster movie in the city that treats cinema like a festival.</p>
+        <span class="location">📍 Sathyam Cinemas</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-end"></div>
+
+  <script>
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.obs').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>

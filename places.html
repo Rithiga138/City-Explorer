@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Places | City Explorer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --red: #e63030; --red-dark: #b91c1c; --red-glow: rgba(230,48,48,0.3); }
+
+    body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: #fff; overflow-x: hidden; }
+
+    nav {
+      position: sticky; top: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(10,10,10,0.85); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      animation: slideDown .6s ease both;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -.5px; }
+    .logo span { color: var(--red); }
+    .nav-links { list-style: none; display: flex; gap: 1.8rem; }
+    .nav-links a { text-decoration: none; color: rgba(255,255,255,.65); font-size: .85rem; font-weight: 400; transition: color .25s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--red); }
+
+    .page-hero {
+      height: 55vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=1400') center/cover no-repeat;
+      animation: kenBurns 18s ease-in-out infinite alternate;
+    }
+    .page-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.5), rgba(0,0,0,.82)); }
+    .page-hero-content { position: relative; z-index: 2; text-align: center; }
+    .page-hero h1 { font-size: clamp(2.2rem,5vw,4rem); font-weight: 800; opacity: 0; transform: translateY(30px); animation: fadeUp .9s .2s ease forwards; }
+    .page-hero h1 span { color: var(--red); }
+    .page-hero p { margin-top: .8rem; font-size: 1.05rem; color: rgba(255,255,255,.75); opacity: 0; transform: translateY(20px); animation: fadeUp .9s .4s ease forwards; }
+
+    .section-label {
+      text-align: center; padding: 3.5rem 2rem .5rem;
+      opacity: 0; transform: translateY(20px); transition: opacity .7s, transform .7s;
+    }
+    .section-label.visible { opacity: 1; transform: none; }
+    .section-label h2 { font-size: 1.6rem; font-weight: 700; display: inline-flex; align-items: center; gap: .5rem; }
+    .section-label h2::after { content: ''; display: block; width: 50px; height: 3px; background: var(--red); border-radius: 2px; margin: .4rem auto 0; }
+
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; padding: 1.5rem 2.5rem; max-width: 1200px; margin: 0 auto;
+    }
+
+    .card {
+      border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit;
+      background: #111; border: 1px solid rgba(255,255,255,.07);
+      opacity: 0; transform: translateY(35px);
+      transition: opacity .6s, transform .6s, box-shadow .3s;
+      text-align: center;
+    }
+    .card.visible { opacity: 1; transform: none; }
+    .card:nth-child(2) { transition-delay: .12s; }
+    .card:nth-child(3) { transition-delay: .24s; }
+    .card:hover { box-shadow: 0 18px 45px var(--red-glow); transform: translateY(-7px) !important; }
+
+    .card-img { height: 190px; overflow: hidden; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+    .card:hover .card-img img { transform: scale(1.08); }
+
+    .card-body { padding: 1.3rem; text-align: center; }
+    .badge {
+      display: inline-block; padding: 3px 12px; background: var(--red);
+      color: #fff; border-radius: 50px; font-size: .7rem; font-weight: 700;
+      margin-bottom: .6rem; text-transform: uppercase; letter-spacing: .5px;
+    }
+    .card-body h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: .4rem; }
+    .card-body p { font-size: .85rem; color: rgba(255,255,255,.6); line-height: 1.6; margin-bottom: 1rem; }
+    .explore-btn {
+      display: inline-block; padding: .4rem 1.2rem;
+      border: 1px solid var(--red); color: var(--red);
+      border-radius: 50px; font-size: .8rem; font-weight: 600;
+      transition: background .25s, color .25s;
+    }
+    .card:hover .explore-btn { background: var(--red); color: #fff; }
+
+    .page-end { height: 5rem; }
+
+    @keyframes slideDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:none; } }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
+    @keyframes kenBurns { from { transform:scale(1.1) translateX(0); } to { transform:scale(1.2) translateX(-2%); } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">City<span>Explorer</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="places.html" class="active">Places</a></li>
+      <li><a href="food.html">Food</a></li>
+      <li><a href="shopping.html">Shopping</a></li>
+      <li><a href="accommodation.html">Accommodation</a></li>
+      <li><a href="activities.html">Activities</a></li>
+      <li><a href="contact.html">Plan Trip</a></li>
+    </ul>
+  </nav>
+
+  <header class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content">
+      <h1>Discover <span>Chennai</span></h1>
+      <p>From golden sands to ancient stone carvings.</p>
+    </div>
+  </header>
+
+  <!-- COASTLINE -->
+  <div class="section-label obs"><h2>🏖️ The Coastline</h2></div>
+  <div class="cards-grid">
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="MarinaBeach.png" alt="Marina Beach"></div>
+      <div class="card-body"><span class="badge">Sunrise View 🔥</span><h3>Marina Beach 🌊</h3><p>One of the longest urban beaches in the world.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="Elliot’sBeach.png" alt="Elliot's Beach"></div>
+      <div class="card-body"><span class="badge">Calm Vibes</span><h3>Elliot's Beach</h3><p>Besant Nagar's favorite hangout spot for evening vibes.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="CovelongBeach.png" alt="Covelong Beach"></div>
+      <div class="card-body"><span class="badge">Surfing & Sports</span><h3>Covelong Beach</h3><p>Kovalam's hub for water sports and surfing vibes.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+  </div>
+
+  <!-- TEMPLES -->
+  <div class="section-label obs"><h2>🛕 Temples & Spiritual</h2></div>
+  <div class="cards-grid">
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="Kapaleeshwarar Temple.png" alt="Kapaleeshwarar"></div>
+      <div class="card-body"><span class="badge">Classic Dravidian</span><h3>Kapaleeshwarar Temple</h3><p>Aesthetic architecture and deep-rooted spiritual history.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="Ashtalakshmi Temple.png" alt="Ashtalakshmi Temple"></div>
+      <div class="card-body"><span class="badge">Unique Structure</span><h3>Ashtalakshmi Temple</h3><p>A multi-level temple built along the Besant Nagar coast.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="Marundeeswarar Temple.png" alt="Marundeeswarar Temple"></div>
+      <div class="card-body"><span class="badge">Healing Vibes</span><h3>Marundeeswarar Temple</h3><p>Dedicated to Lord Shiva, known for its serene, healing atmosphere.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+  </div>
+
+  <!-- HERITAGE -->
+  <div class="section-label obs"><h2>🏛️ Heritage & Culture</h2></div>
+  <div class="cards-grid">
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="Fort St.George.png" alt="Fort St George"></div>
+      <div class="card-body"><span class="badge">British History</span><h3>Fort St. George</h3><p>Explore the first British fortress built in India and its museum.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="GovernmentMuseum.png" alt="Egmore Museum"></div>
+      <div class="card-body"><span class="badge">Iconic Museum</span><h3>Government Museum</h3><p>One of India's oldest museums, home to massive collections.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="DakshinaChitra.png" alt="DakshinaChitra"></div>
+      <div class="card-body"><span class="badge">Visual Feast</span><h3>DakshinaChitra</h3><p>A cultural village showcasing the life and art of South India.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+  </div>
+
+  <!-- NATURE -->
+  <div class="section-label obs"><h2>🌿 Nature & Chill Spots</h2></div>
+  <div class="cards-grid">
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="Guindy National Park.png" alt="Guindy Park"></div>
+      <div class="card-body"><span class="badge">City Forest 🌳</span><h3>Guindy National Park</h3><p>A tropical forest located right in the heart of the city.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="Semmozhi Poonga.png" alt="Semmozhi Poonga"></div>
+      <div class="card-body"><span class="badge">Aesthetic Pics</span><h3>Semmozhi Poonga</h3><p>A botanical garden with unique plants and photography spots.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+    <a href="#" class="card obs">
+      <div class="card-img"><img src="Mahabalipuram.png" alt="Mahabalipuram"></div>
+      <div class="card-body"><span class="badge">UNESCO 🏛️</span><h3>Mahabalipuram</h3><p>Nearby UNESCO site with rock temples and the Shore Temple.</p><div class="explore-btn">Explore →</div></div>
+    </a>
+  </div>
+
+  <div class="page-end"></div>
+
+  <script>
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.obs').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
