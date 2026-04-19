@@ -20,7 +20,9 @@
       overflow-x: hidden;
     }
 
-
+    /* =====================
+       LOGIN PAGE
+    ===================== */
     #login-page {
       min-height: 100vh;
       display: flex;
@@ -109,6 +111,9 @@
     .footer-text a { color: var(--red); text-decoration: none; font-weight: 600; }
     .footer-text a:hover { text-decoration: underline; }
 
+    /* =====================
+       HOME PAGE
+    ===================== */
     #home-page { display: none; }
     #home-page.visible { display: block; }
 
@@ -236,6 +241,9 @@
     }
     .card:hover .explore-btn { background: var(--red); color: #fff; }
 
+    /* =====================
+       KEYFRAMES
+    ===================== */
     @keyframes slideDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:none; } }
     @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
     @keyframes fadeIn { to { opacity:.8; } }
@@ -357,7 +365,7 @@
       if (email && password.length >= 4) {
         errorEl.style.display = 'none';
 
-
+        // Fade out login page
         const loginPage = document.getElementById('login-page');
         loginPage.style.transition = 'opacity .5s ease';
         loginPage.style.opacity = '0';
@@ -365,11 +373,11 @@
         setTimeout(() => {
           loginPage.classList.add('hidden');
 
-
+          // Show home page
           const homePage = document.getElementById('home-page');
           homePage.classList.add('visible');
 
-
+          // Activate scroll observer for cards
           const observer = new IntersectionObserver(entries => {
             entries.forEach(el => { if (el.isIntersecting) el.target.classList.add('visible'); });
           }, { threshold: 0.15 });
