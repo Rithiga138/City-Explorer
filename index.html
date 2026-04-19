@@ -20,6 +20,8 @@
       overflow-x: hidden;
     }
 
+
+    #login-page {
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -106,7 +108,6 @@
     .footer-text { margin-top: 1.4rem; font-size: .78rem; color: rgba(255,255,255,.3); }
     .footer-text a { color: var(--red); text-decoration: none; font-weight: 600; }
     .footer-text a:hover { text-decoration: underline; }
-
 
     #home-page { display: none; }
     #home-page.visible { display: block; }
@@ -235,7 +236,6 @@
     }
     .card:hover .explore-btn { background: var(--red); color: #fff; }
 
-
     @keyframes slideDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:none; } }
     @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
     @keyframes fadeIn { to { opacity:.8; } }
@@ -278,6 +278,7 @@
     </div>
   </div>
 
+  <!-- ==================== HOME PAGE ==================== -->
   <div id="home-page">
 
     <nav>
@@ -363,8 +364,12 @@
 
         setTimeout(() => {
           loginPage.classList.add('hidden');
+
+
           const homePage = document.getElementById('home-page');
           homePage.classList.add('visible');
+
+
           const observer = new IntersectionObserver(entries => {
             entries.forEach(el => { if (el.isIntersecting) el.target.classList.add('visible'); });
           }, { threshold: 0.15 });
